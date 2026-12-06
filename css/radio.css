@@ -1,0 +1,777 @@
+/*
+ * Radio Stream Website - Dark Theme | Responsive Design
+ */
+
+/* === 1. Reset & Global Styles === */
+:root {
+    --color-bg: #121212;
+    --color-surface: #1e1e1e;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #b3b3b3;
+    --color-accent: #00aaff; 
+    --color-accent-hover: #00ccff;
+    --color-error: #cc3333;
+    --color-warning: #ff9900;
+
+    --spacing-md: 16px;
+    --spacing-lg: 32px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+
+html::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    padding-right: 0;
+    transition: padding-right 0.3s ease;
+    min-height: 100vh;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* Reserve space for the side player panel only once a channel is selected */
+body:has(#player-bar.visible) {
+    padding-right: 280px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-lg) var(--spacing-md);
+}
+
+.highlight {
+    color: var(--color-accent);
+}
+
+/* === 2. Header & Search Bar === */
+.main-header {
+    background-color: var(--color-surface);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo h1 {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin: 0;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    background-color: #2a2a2a;
+    border-radius: 25px;
+    padding: 5px 15px;
+    width: 100%;
+    max-width: 350px;
+}
+
+#search-input {
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    padding: 8px;
+    flex-grow: 1;
+    font-size: 1em;
+    outline: none;
+}
+
+#search-button {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* === 3. Channel Grid Box === */
+.channel-grid-box {
+    background-color: var(--color-surface);
+    padding: var(--spacing-lg);
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    margin-top: var(--spacing-lg);
+}
+
+.channel-grid-box h2 {
+    margin-bottom: 20px;
+    color: var(--color-text-primary);
+    font-size: 1.5em;
+}
+
+.lang-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.lang-filter-btn {
+    background-color: #2a2a2a;
+    color: var(--color-text-secondary);
+    border: 1px solid #3a3a3a;
+    padding: 8px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.lang-filter-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+}
+
+.lang-filter-btn.active {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+}
+
+.channel-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); 
+    display: grid;
+    gap: 15px;
+}
+
+.channel-item {
+    background-color: #282828;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    padding: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid transparent;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+}
+
+.channel-item.hidden {
+    display: none !important;
+}
+
+.channel-item.playing {
+    border: 3px solid var(--color-accent);
+    box-shadow: 0 0 15px rgba(0, 170, 255, 0.8);
+    transform: scale(1.05);
+}
+
+.channel-item:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 170, 255, 0.5); 
+}
+
+.channel-item img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+/* === 4. Fixed Player Bar — Spotify-style side panel on desktop === */
+.player-bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 280px;
+    height: auto;
+    background: linear-gradient(180deg, #1f1f1f, #282828);
+    border-top: none;
+    border-left: 1px solid #333;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: var(--spacing-lg) var(--spacing-md);
+    gap: var(--spacing-lg);
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.player-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.player-bar.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.current-track-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+}
+
+.player-logo {
+    width: 160px;
+    height: 160px;
+    border-radius: 12px;
+    margin-right: 0;
+    margin-bottom: var(--spacing-md);
+    border: 2px solid var(--color-accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.track-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    width: 100%;
+}
+
+.channel-name {
+    font-weight: 600;
+    font-size: 1.2em;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.track-title {
+    font-size: 0.9em;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.play-pause-btn {
+    background-color: var(--color-accent);
+    border: none;
+    color: var(--color-text-primary);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.7em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease;
+}
+
+.play-pause-btn:disabled {
+    background-color: #555;
+    cursor: not-allowed;
+}
+
+.play-pause-btn:not(:disabled):hover {
+    background-color: var(--color-accent-hover);
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: center;
+    margin-top: auto;
+}
+
+.volume-control i {
+    margin-right: 10px;
+    font-size: 1.2em;
+    color: var(--color-text-secondary);
+}
+
+.volume-slider {
+    width: 100%;
+    max-width: 160px;
+    height: 6px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    background: #555;
+    border-radius: 3px;
+    outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    cursor: pointer;
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    cursor: pointer;
+    border: none;
+}
+
+/* Lock background scroll while the mobile full-screen player is open */
+body.player-fullscreen-open {
+    overflow: hidden;
+}
+
+/* === 5. Message/Loading Overlay === */
+.message-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(18, 18, 18, 0.95); 
+    z-index: 300;
+    display: none; 
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.message-overlay.visible {
+    display: flex;
+    opacity: 1;
+}
+
+.message-box {
+    background: var(--color-surface);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+    max-width: 350px;
+    width: 90%;
+}
+
+.message-box i {
+    font-size: 3em;
+    color: var(--color-accent);
+    margin-bottom: 15px;
+}
+
+.message-box .error-icon {
+    color: var(--color-error);
+}
+
+.message-box .warning-icon {
+    color: var(--color-warning);
+}
+
+#message-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#message-text {
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.message-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.message-actions button {
+    background-color: var(--color-accent);
+    color: var(--color-text-primary);
+    border: none;
+    padding: 10px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    min-width: 100px;
+    transition: background-color 0.3s ease;
+}
+
+.message-actions button:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.message-actions button.cancel-btn {
+    background-color: #555;
+}
+
+.message-actions button.cancel-btn:hover {
+    background-color: #666;
+}
+
+.spinner {
+    border: 8px solid #333;
+    border-top: 8px solid var(--color-accent);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* === 6. Mobile Responsiveness === */
+@media (max-width: 768px) {
+    .channel-grid {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); 
+        gap: 10px;
+    }
+    
+    .main-header {
+        flex-direction: column;
+        gap: 10px;
+        padding: var(--spacing-md);
+    }
+    
+    .logo h1 {
+        font-size: 1.5em;
+    }
+    
+    /* Player Bar reverts to a bottom bar on Mobile */
+    .player-bar {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 70px;
+        flex-direction: row;
+        align-items: center;
+        padding: 0 10px;
+        justify-content: space-between;
+        gap: 0;
+        border-left: none;
+        border-top: 1px solid #333;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
+        transform: translateY(100%);
+    }
+
+    .player-bar.visible {
+        transform: translateY(0);
+    }
+
+    .current-track-info {
+        flex-direction: row;
+        text-align: left;
+        flex: 1 1 0;
+        min-width: 0;
+        cursor: pointer;
+    }
+
+    .player-logo {
+        width: 45px;
+        height: 45px;
+        margin-right: 10px;
+        margin-bottom: 0;
+    }
+
+    .track-details {
+        align-items: flex-start;
+        min-width: 0;
+    }
+    
+    .channel-name {
+        font-size: 1em;
+    }
+    
+    .track-title {
+        font-size: 0.8em;
+    }
+
+    .controls {
+        width: auto;
+        flex: 0 0 auto;
+    }
+
+    .play-pause-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2em;
+    }
+
+    .volume-control {
+        flex: 1 1 0;
+        justify-content: flex-end;
+    }
+
+    .volume-slider {
+        width: 60px;
+    }
+    
+    .volume-control i {
+        font-size: 1em;
+        margin-right: 5px;
+    }
+
+    .volume-control {
+        margin-top: 0;
+    }
+    
+    body,
+    body:has(#player-bar.visible) {
+        padding-right: 0;
+        padding-bottom: 70px; 
+    }
+    
+    .message-box {
+        padding: 20px;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .channel-grid {
+        grid-template-columns: repeat(3, 1fr); 
+    }
+    
+    .volume-control {
+        display: flex; 
+        flex: 1 1 0;
+    }
+    
+    .current-track-info {
+        flex: 1 1 0;
+    }
+    
+    .volume-slider {
+        width: 50px; 
+    }
+    
+    .volume-control i {
+        display: none; 
+    }
+    
+    .controls {
+        flex: 0 0 auto;
+    }
+    
+    .message-box {
+        padding: 15px;
+    }
+    
+    .message-actions button {
+        padding: 8px 15px;
+        min-width: 80px;
+    }
+}
+
+/* === 7. Mobile Full-Screen "Now Playing" (Spotify-style) ===
+   A separate overlay, independent of the mini player bar, so it can slide
+   up from the bottom with a real transform transition. When expanded, the
+   track-info/controls/volume elements are MOVED here by JS (and moved back
+   into the mini bar on collapse), so there's only ever one copy of each. */
+.fullscreen-player {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-lg);
+    gap: var(--spacing-lg);
+    background: linear-gradient(180deg, #1a1a1a, #101010);
+    transform: translateY(100%);
+    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0.33, 1);
+    will-change: transform;
+    pointer-events: none;
+    /* Let us handle vertical drags ourselves (swipe-down-to-close) instead
+       of the browser treating them as a page scroll gesture. */
+    touch-action: none;
+    /* Soft shadow on the leading edge while it slides, like a sheet lifting off the page */
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.fullscreen-player.visible {
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fullscreen-player-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    width: 100%;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.3s ease 0.08s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.fullscreen-player.visible .fullscreen-player-slot {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Small pill at the top of the sheet, hinting it can be dragged down to close */
+.fullscreen-drag-handle {
+    position: absolute;
+    top: var(--spacing-sm, 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    opacity: 0;
+    transition: opacity 0.25s ease 0.15s;
+}
+
+.fullscreen-player.visible .fullscreen-drag-handle {
+    opacity: 1;
+}
+
+.fullscreen-collapse-btn {
+    opacity: 0;
+    transition: opacity 0.25s ease 0.15s;
+}
+
+.fullscreen-player.visible .fullscreen-collapse-btn {
+    opacity: 1;
+}
+
+/* Respect users who've asked for reduced motion: cut straight to the end state */
+@media (prefers-reduced-motion: reduce) {
+    .fullscreen-player,
+    .fullscreen-player.visible,
+    .fullscreen-player-slot,
+    .fullscreen-player.visible .fullscreen-player-slot,
+    .fullscreen-collapse-btn,
+    .fullscreen-player.visible .fullscreen-collapse-btn {
+        transition: none !important;
+    }
+}
+
+.fullscreen-collapse-btn {
+    position: absolute;
+    top: var(--spacing-md);
+    left: var(--spacing-md);
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 1.4em;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Elements look different once they're inside the full-screen slot */
+.fullscreen-player-slot .current-track-info {
+    flex-direction: column;
+    text-align: center;
+    width: 100%;
+    cursor: default;
+}
+
+.fullscreen-player-slot .player-logo {
+    width: 220px;
+    height: 220px;
+    max-width: 60vw;
+    max-height: 60vw;
+    margin-right: 0;
+    margin-bottom: var(--spacing-lg);
+    border-radius: 12px;
+}
+
+.fullscreen-player-slot .track-details {
+    align-items: center;
+}
+
+.fullscreen-player-slot .channel-name {
+    font-size: 1.6em;
+    white-space: normal;
+}
+
+.fullscreen-player-slot .track-title {
+    font-size: 1em;
+}
+
+.fullscreen-player-slot .controls {
+    width: 100%;
+}
+
+.fullscreen-player-slot .play-pause-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 1.8em;
+    margin: 0 auto;
+}
+
+.fullscreen-player-slot .volume-control {
+    width: 80%;
+    max-width: 320px;
+    margin-top: 0;
+}
+
+.fullscreen-player-slot .volume-control i {
+    display: inline-block;
+}
+
+.fullscreen-player-slot .volume-slider {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* The full-screen "now playing" panel is a mobile-only concept */
+@media (min-width: 769px) {
+    .fullscreen-player {
+        display: none !important;
+    }
+}
