@@ -4,17 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="
-  default-src 'self';
-  connect-src 'self' https:;
-  media-src https: http:;
+  default-src 'none';
+  media-src https:;
   img-src 'self' https: data:;
   style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com;
   font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com;
   script-src 'self';
   object-src 'none';
   base-uri 'self';
+  form-action 'none';
   frame-ancestors 'none';
+  upgrade-insecure-requests;
 ">
+<meta name="referrer" content="no-referrer">
 <title>SL Radio Live</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -53,7 +55,7 @@
             <button class="lang-filter-btn" data-lang="ta" type="button">தமிழ்</button>
             <button class="lang-filter-btn" data-lang="en" type="button">English</button>
         </div>
-        <!-- Populated at runtime by dist/main.js from assets/data/stations.dat -->
+        <!-- Populated at runtime by dist/main.js from assets/data/stations.js -->
         <div class="channel-grid" id="channel-grid"></div>
     </section>
 </main>
