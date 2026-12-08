@@ -94,7 +94,7 @@ export const STATIONS = [
   // Gold FM
   {
     name: "Gold FM",
-    lang: "en",
+    lang: "si",
     logo: "https://www.goldfm.lk/images/fbshare.jpg",
     img: "https://www.goldfm.lk/images/fbshare.jpg",
     stream: "https://radio.lotustechnologieslk.net:8000/stream/1/",
@@ -118,7 +118,7 @@ export const STATIONS = [
   // Suriyan FM
   {
     name: "Suriyan FM",
-    lang: "ta",
+    lang: "si",
     logo: "https://play-lh.googleusercontent.com/EgAO0As27QBAOCectL-VfjzxfCyZwpehmuuZbuzn0-VV0eVVZVt360GjOeyc8YwKzA",
     img: "https://play-lh.googleusercontent.com/EgAO0As27QBAOCectL-VfjzxfCyZwpehmuuZbuzn0-VV0eVVZVt360GjOeyc8YwKzA",
     stream: "https://radio.lotustechnologieslk.net:2020/stream/sooriyanfmgarden/stream/1/",
@@ -134,7 +134,7 @@ export const STATIONS = [
   // Imal FM
   {
     name: "Imal FM",
-    lang: "ta",
+    lang: "si",
     logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROz8CadB_zxaHVQElhg-vR8_uZWr4WtAElHg&s",
     img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROz8CadB_zxaHVQElhg-vR8_uZWr4WtAElHg&s",
     stream: "https://centova71.instainternet.com/proxy/imaifmradio?mp=/stream/1/",
@@ -142,7 +142,7 @@ export const STATIONS = [
   // Fox FM
   {
     name: "Fox FM",
-    lang: "en",
+    lang: "si",
     logo: "https://cdn-profiles.tunein.com/s212868/images/logog.jpg?t=163647",
     img: "https://cdn-profiles.tunein.com/s212868/images/logog.jpg?t=163647",
     stream: "https://cp11.serverse.com/proxy/foxfm/stream/;stream.mp3",
@@ -166,7 +166,7 @@ export const STATIONS = [
   // Sun FM
   {
     name: "Sun FM",
-    lang: "en",
+    lang: "si",
     logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzC0Teh7cafRL5fai-bL6ET1jerZVnEWa2Yg&s",
     img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzC0Teh7cafRL5fai-bL6ET1jerZVnEWa2Yg&s",
     stream: "https://radio.lotustechnologieslk.net:2020/stream/sunfmgarden/stream/1/",
@@ -295,24 +295,24 @@ export const STATIONS = [
   {
     name: "SLBC Swadeshiya Sewaya",
     lang: "si",
-    logo: "https://radio-in-asia.com/assets/logo/200/swandesiya.jpg",
-    img: "https://radio-in-asia.com/assets/logo/200/swandesiya.jpg",
+    logo: "https://cdn.listenonlineradio.com/radio/SLBC-Sinhala-Radio-r874.webp",
+    img: "https://cdn.listenonlineradio.com/radio/SLBC-Sinhala-Radio-r874.webp",
     stream: "https://220.247.227.6:8000/Snsstream",
   },
   // SLBC Thendral FM
   {
     name: "SLBC Thendral FM",
     lang: "ta",
-    logo: "https://cdn-profiles.tunein.com/s14424/images/logod.jpg?t=636329652519430000",
-    img: "https://cdn-profiles.tunein.com/s14424/images/logod.jpg?t=636329652519430000",
+    logo: "https://www.google.com/s2/favicons?domain=slbc.lk&sz=128",
+    img: "https://www.google.com/s2/favicons?domain=slbc.lk&sz=128",
     stream: "https://220.247.227.20:8000/Threndralstream",
   },
   // Kandurata Sevaya
   {
     name: "Kandurata Sevaya",
     lang: "si",
-    logo: "https://cdn.listenonlineradio.com/radio/Kandurata-Sewaya-r879.webp",
-    img: "https://cdn.listenonlineradio.com/radio/Kandurata-Sewaya-r879.webp",
+    logo: "https://cdn-profiles.tunein.com/s14424/images/logod.jpg?t=636329652519430000",
+    img: "https://cdn-profiles.tunein.com/s14424/images/logod.jpg?t=636329652519430000",
     stream: "https://220.247.227.20:8000/kandystream",
   },
   // Rajarata Sewaya

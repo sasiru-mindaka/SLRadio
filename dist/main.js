@@ -5,11 +5,13 @@ import { MessageBox } from './messages.js';
 import { FullscreenPlayer } from './fullscreen.js';
 import { RadioPlayer } from './player.js';
 import { bindFilters } from './filters.js';
+import { Visualizer } from './visualizer.js';
 async function bootstrap() {
     const els = getElements();
     const fullscreen = new FullscreenPlayer(els);
     const messages = new MessageBox(els, () => player.stopFromUi());
-    const player = new RadioPlayer(els, messages, fullscreen);
+    const visualizer = new Visualizer(els.playerVisualizer, els.radioPlayer);
+    const player = new RadioPlayer(els, messages, fullscreen, visualizer);
     try {
         const stations = await loadStations();
         renderChannelGrid(els.channelGrid, stations);

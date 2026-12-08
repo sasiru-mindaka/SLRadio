@@ -1,14 +1,17 @@
 const CONNECT_TIMEOUT_MS = 15000;
 export class RadioPlayer {
-    constructor(els, messages, fullscreen) {
+    constructor(els, messages, fullscreen, visualizer) {
         this.currentPlayingItem = null;
         this.isPlaying = false;
         this.currentUrl = '';
         this.currentName = '';
         this.connectTimeoutId = null;
+        this.corsRetried = false;
+        this.corsRetryUrl = '';
         this.els = els;
         this.messages = messages;
         this.fullscreen = fullscreen;
+        this.visualizer = visualizer;
         this.defaultLogoUrl = els.playerLogo.src;
         els.radioPlayer.volume = Number(els.volumeSlider.value) / 100;
         this.updateVolumeIcon(Number(els.volumeSlider.value));
@@ -40,6 +43,18 @@ export class RadioPlayer {
         radioPlayer.addEventListener('error', () => {
             if (!radioPlayer.getAttribute('src'))
                 return;
+            // Many shoutcast/icecast stations don't send CORS headers. We
+            // optimistically request the stream with crossOrigin="anonymous"
+            // so the analyser can read real frequency data when a station
+            // DOES support it. If that very request is what failed, drop
+            // crossOrigin and reconnect once in plain mode so playback still
+            // works (the visualizer just falls back to its idle animation).
+            if (radioPlayer.crossOrigin && !this.corsRetried) {
+                this.corsRetried = true;
+                radioPlayer.crossOrigin = null;
+                this.startPlayback(this.corsRetryUrl ?? this.currentUrl, { isRetry: true });
+                return;
+            }
             this.stopStreamAttempt();
             this.messages.show('error', 'The stream cannot be retrieved. The channel may be offline.');
         });
@@ -110,6 +125,7 @@ export class RadioPlayer {
         radioPlayer.pause();
         radioPlayer.removeAttribute('src');
         radioPlayer.load();
+        this.visualizer?.stop();
         this.resetPlayerUI();
     }
     playStream(url, name, logo, item) {
@@ -130,6 +146,9 @@ export class RadioPlayer {
         this.els.trackStatus.textContent = 'Connecting...';
         this.currentUrl = url;
         this.currentName = name;
+        this.corsRetried = false;
+        this.corsRetryUrl = url;
+        this.els.radioPlayer.crossOrigin = 'anonymous';
         this.startPlayback(url, { isRetry: false });
     }
     togglePlayPause() {
@@ -175,6 +194,7 @@ export class RadioPlayer {
             this.isPlaying = true;
             this.els.playIcon.classList.replace('fa-play', 'fa-pause');
             this.els.playPauseBtn.disabled = false;
+            this.visualizer?.start();
             this.messages.hide();
             this.els.trackStatus.textContent = 'Broadcasting live...';
             if (opts.isRetry && this.currentPlayingItem) {
@@ -190,7 +210,7 @@ export class RadioPlayer {
             this.stopStreamAttempt();
             const label = opts.isRetry
                 ? 'Unable to re-stream. Channel may be offline.'
-                : `The stream cannot be played,${this.currentName} Can be offline.`;
+                : `The stream cannot be played.${this.currentName} Can be offline.`;
             this.messages.show('error', label);
         });
     }

@@ -13,6 +13,7 @@ export function getElements() {
         volumeIcon: required('volume-icon'),
         channelGrid: required('channel-grid'),
         playerBar: required('player-bar'),
+        playerVisualizer: required('player-visualizer'),
         playerLogo: required('player-logo'),
         currentChannelName: required('current-channel-name'),
         trackStatus: required('track-status'),

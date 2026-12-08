@@ -37,8 +37,8 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text-primary);
     line-height: 1.6;
-    padding-right: 0;
-    transition: padding-right 0.3s ease;
+    padding-bottom: 0;
+    transition: padding-bottom 0.3s ease;
     min-height: 100vh;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -48,9 +48,9 @@ body::-webkit-scrollbar {
     display: none;
 }
 
-/* Reserve space for the side player panel only once a channel is selected */
+/* Reserve space for the bottom player bar only once a channel is selected */
 body:has(#player-bar.visible) {
-    padding-right: 280px;
+    padding-bottom: 88px;
 }
 
 .container {
@@ -199,73 +199,87 @@ body:has(#player-bar.visible) {
     border-radius: 6px;
 }
 
-/* === 4. Fixed Player Bar — Spotify-style side panel on desktop === */
+/* === 4. Fixed Player Bar — same compact size on every screen width ===
+   Grid layout guarantees the play button sits exactly in the middle of
+   the bar, no matter how wide the track-info or volume sections are. */
 .player-bar {
     position: fixed;
-    top: 0;
+    top: auto;
     right: 0;
     bottom: 0;
-    left: auto;
-    width: 280px;
-    height: auto;
+    left: 0;
+    width: 100%;
+    height: 88px;
     background: linear-gradient(180deg, #1f1f1f, #282828);
-    border-top: none;
-    border-left: 1px solid #333;
-    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
+    border-top: 1px solid #333;
+    border-left: none;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
     z-index: 200;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    padding: var(--spacing-lg) var(--spacing-md);
-    gap: var(--spacing-lg);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 var(--spacing-md);
+    gap: var(--spacing-md);
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateY(100%);
     transition: opacity 0.4s ease, transform 0.4s ease;
-    overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.player-bar::-webkit-scrollbar {
-    display: none;
+    overflow: hidden;
 }
 
 .player-bar.visible {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
+}
+
+.player-visualizer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.current-track-info,
+.controls,
+.volume-control {
+    position: relative;
+    z-index: 1;
 }
 
 .current-track-info {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    width: 100%;
-    text-align: center;
+    text-align: left;
+    min-width: 0;
+    justify-self: start;
 }
 
 .player-logo {
-    width: 160px;
-    height: 160px;
-    border-radius: 12px;
-    margin-right: 0;
-    margin-bottom: var(--spacing-md);
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    margin-right: 10px;
+    margin-bottom: 0;
+    flex-shrink: 0;
     border: 2px solid var(--color-accent);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .track-details {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     overflow: hidden;
-    width: 100%;
+    min-width: 0;
 }
 
 .channel-name {
     font-weight: 600;
-    font-size: 1.2em;
-    margin-bottom: 3px;
+    font-size: 1.05em;
+    margin-bottom: 2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -273,7 +287,7 @@ body:has(#player-bar.visible) {
 }
 
 .track-title {
-    font-size: 0.9em;
+    font-size: 0.8em;
     color: var(--color-text-secondary);
     white-space: nowrap;
     overflow: hidden;
@@ -285,18 +299,19 @@ body:has(#player-bar.visible) {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 100%;
+    grid-column: 2;
+    justify-self: center;
 }
 
 .play-pause-btn {
     background-color: var(--color-accent);
     border: none;
     color: var(--color-text-primary);
-    width: 64px;
-    height: 64px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     cursor: pointer;
-    font-size: 1.7em;
+    font-size: 1.5em;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -315,21 +330,23 @@ body:has(#player-bar.visible) {
 .volume-control {
     display: flex;
     align-items: center;
-    width: 100%;
-    justify-content: center;
-    margin-top: auto;
+    justify-content: flex-end;
+    margin-top: 0;
+    justify-self: end;
+    min-width: 0;
 }
 
 .volume-control i {
-    margin-right: 10px;
-    font-size: 1.2em;
+    margin-right: 8px;
+    font-size: 1em;
     color: var(--color-text-secondary);
+    flex-shrink: 0;
 }
 
 .volume-slider {
-    width: 100%;
-    max-width: 160px;
-    height: 6px;
+    width: 100px;
+    max-width: 100px;
+    height: 5px;
     cursor: pointer;
     -webkit-appearance: none;
     background: #555;
@@ -479,90 +496,17 @@ body.player-fullscreen-open {
         font-size: 1.5em;
     }
     
-    /* Player Bar reverts to a bottom bar on Mobile */
-    .player-bar {
-        top: auto;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        height: 70px;
-        flex-direction: row;
-        align-items: center;
-        padding: 0 10px;
-        justify-content: space-between;
-        gap: 0;
-        border-left: none;
-        border-top: 1px solid #333;
-        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
-        transform: translateY(100%);
-    }
-
-    .player-bar.visible {
-        transform: translateY(0);
-    }
-
+    /* Player bar keeps the exact same size as desktop; only the track
+       label hides on very narrow bars (see 480px breakpoint below) so
+       the bar itself never shrinks further as the window narrows. */
     .current-track-info {
-        flex-direction: row;
-        text-align: left;
-        flex: 1 1 0;
-        min-width: 0;
         cursor: pointer;
     }
 
-    .player-logo {
-        width: 45px;
-        height: 45px;
-        margin-right: 10px;
-        margin-bottom: 0;
-    }
-
-    .track-details {
-        align-items: flex-start;
-        min-width: 0;
-    }
-    
-    .channel-name {
-        font-size: 1em;
-    }
-    
-    .track-title {
-        font-size: 0.8em;
-    }
-
-    .controls {
-        width: auto;
-        flex: 0 0 auto;
-    }
-
-    .play-pause-btn {
-        width: 40px;
-        height: 40px;
-        font-size: 1.2em;
-    }
-
-    .volume-control {
-        flex: 1 1 0;
-        justify-content: flex-end;
-    }
-
-    .volume-slider {
-        width: 60px;
-    }
-    
-    .volume-control i {
-        font-size: 1em;
-        margin-right: 5px;
-    }
-
-    .volume-control {
-        margin-top: 0;
-    }
-    
     body,
     body:has(#player-bar.visible) {
         padding-right: 0;
-        padding-bottom: 70px; 
+        padding-bottom: 88px; 
     }
     
     .message-box {
@@ -576,25 +520,12 @@ body.player-fullscreen-open {
         grid-template-columns: repeat(3, 1fr); 
     }
     
-    .volume-control {
-        display: flex; 
-        flex: 1 1 0;
-    }
-    
-    .current-track-info {
-        flex: 1 1 0;
-    }
-    
     .volume-slider {
         width: 50px; 
     }
     
     .volume-control i {
         display: none; 
-    }
-    
-    .controls {
-        flex: 0 0 auto;
     }
     
     .message-box {
