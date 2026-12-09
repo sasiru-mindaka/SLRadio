@@ -22,7 +22,6 @@ radio/
 │   ├── dom.js                  # element lookups
 │   ├── render.js                 # builds channel tiles from station data
 │   ├── messages.js                # loading/error/offline overlay
-│   ├── fullscreen.js               # mobile full-screen player panel + swipe-to-close
 │   ├── player.js                    # playback: connect, reconnect, timeouts, errors
 │   ├── filters.js                     # search box + language filter buttons
 │   └── main.js                         # wires everything together on page load

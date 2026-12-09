@@ -17,6 +17,7 @@
   upgrade-insecure-requests;
 ">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#121212">
 <title>SL Radio Live</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -83,18 +84,6 @@
         <input type="range" min="0" max="100" value="70" class="volume-slider" id="volume-slider" title="Volume control">
     </div>
 </footer>
-
-<!-- Mobile-only full-screen "Now Playing" panel (Spotify-style). The
-     track-info / controls / volume elements above are moved into
-     #fullscreen-player-slot by JS when this opens, and moved back when
-     it closes, so there is only ever one copy of each control. -->
-<div class="fullscreen-player" id="fullscreen-player">
-    <div class="fullscreen-drag-handle" id="fullscreen-drag-handle" aria-hidden="true"></div>
-    <button class="fullscreen-collapse-btn" id="fullscreen-collapse-btn" aria-label="Minimize player" type="button">
-        <i class="fas fa-chevron-down"></i>
-    </button>
-    <div class="fullscreen-player-slot" id="fullscreen-player-slot"></div>
-</div>
 
 <script type="module" src="dist/main.js"></script>
 </body>

@@ -1,7 +1,8 @@
-const FFT_SIZE = 2048; // high-res FFT (1024 raw bins) -> grouped into BAR_COUNT bars below
+const FFT_SIZE = 2048; // high-res FFT (1024 raw bins) -> sampled into BAR_COUNT bars below
 const BAR_COUNT = 48; // how many bars are actually drawn
 const SIGNAL_THRESHOLD = 6; // sum below this across all bins counts as "no signal"
 const SILENCE_GRACE_MS = 1200; // brief real silence still draws as "live"
+const PAUSE_SETTLE_MS = 650; // smoothly ease down from the live bars into the idle pattern
 /**
  * Draws a spectrum bar graph behind the mini player bar, driven by the
  * live radio stream via the Web Audio API.
@@ -15,11 +16,14 @@ const SILENCE_GRACE_MS = 1200; // brief real silence still draws as "live"
  * Raw FFT bins are linear in frequency, so with a typical compressed radio
  * stream almost all of the audible energy sits in the low/low-mid bins and
  * the upper half of the spectrum is close to silent (most streams don't
- * even carry content much above ~15kHz). Drawing one bar per raw bin would
- * leave the right half of the bar looking dead. Instead, bins are grouped
- * onto bars logarithmically (see mapBinsToBars), the same approach real
- * equalizer displays use, so each bar gets a fair, musically-even share of
- * the spectrum and the whole bar stays active.
+ * even carry content much above ~15kHz). Rather than averaging chunks of
+ * bins per bar (which, at the low end, can collapse several neighbouring
+ * bars onto the exact same one or two raw bins and make them look dull and
+ * unresponsive), each bar samples a log-spaced point in the spectrum and
+ * linearly interpolates between its two nearest raw bins. That keeps every
+ * bar's value genuinely distinct - the low end stays detailed and lively,
+ * the high end still gets a fair (if smaller) share of the spectrum, and
+ * nothing goes flat just because the stream itself is bass-heavy.
  */
 export class Visualizer {
     constructor(canvas, audioEl) {
@@ -28,9 +32,12 @@ export class Visualizer {
         this.sourceNode = null;
         this.dataArray = null;
         this.bars = new Float32Array(BAR_COUNT);
+        this.lastLiveBars = new Float32Array(BAR_COUNT);
         this.rafId = null;
         this.lastSignalAt = 0;
-        this.fallbackPhase = 0;
+        this.idlePhase = 0;
+        this.wasLive = false;
+        this.pausedAt = 0;
         this.canvas = canvas;
         this.audioEl = audioEl;
         this.ctx2d = canvas.getContext('2d');
@@ -58,7 +65,7 @@ export class Visualizer {
             const audioContext = new AudioCtx();
             const analyser = audioContext.createAnalyser();
             analyser.fftSize = FFT_SIZE;
-            analyser.smoothingTimeConstant = 0.8;
+            analyser.smoothingTimeConstant = 0.65;
             const sourceNode = audioContext.createMediaElementSource(this.audioEl);
             sourceNode.connect(analyser);
             analyser.connect(audioContext.destination);
@@ -88,6 +95,7 @@ export class Visualizer {
             cancelAnimationFrame(this.rafId);
             this.rafId = null;
         }
+        this.wasLive = false;
         this.ctx2d.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
     loop() {
@@ -103,10 +111,22 @@ export class Visualizer {
                 this.lastSignalAt = performance.now();
             useLive = playing && performance.now() - this.lastSignalAt < SILENCE_GRACE_MS;
         }
-        if (useLive)
+        if (useLive) {
             this.drawLive();
-        else
+            this.wasLive = true;
+        }
+        else {
+            if (this.wasLive) {
+                // Remember exactly how the bars looked the instant playback
+                // stopped, so the idle animation can ease down from there
+                // instead of jump-cutting to a completely different pattern
+                // (which is what made pausing look like a frozen/stuck UI).
+                this.lastLiveBars.set(this.bars);
+                this.pausedAt = performance.now();
+            }
+            this.wasLive = false;
             this.drawFallback(playing);
+        }
     }
     barGeometry(barCount) {
         const w = this.canvas.width;
@@ -115,12 +135,12 @@ export class Visualizer {
         return { gap, barWidth };
     }
     /**
-     * Groups the raw linear FFT bins onto BAR_COUNT bars using a log-scale
-     * split, so low frequencies (where almost all the energy in a
-     * compressed radio stream actually lives) get spread across most of
-     * the bars instead of being crammed into the first few, and the upper
-     * bars still get a (smaller, but real) slice of the spectrum instead
-     * of reading flat silence.
+     * Samples a log-spaced point in the spectrum for bar `i` and linearly
+     * interpolates between its two nearest raw FFT bins. Unlike averaging
+     * a chunk of bins per bar, this never lets neighbouring bars collapse
+     * onto the same one or two low-frequency bins, so the low end (where
+     * almost all of a radio stream's energy lives) stays detailed and
+     * responsive all the way across, not just in the first few bars.
      */
     mapBinsToBars(dataArray) {
         const n = dataArray.length;
@@ -129,15 +149,12 @@ export class Visualizer {
         const maxBin = n - 1;
         const ratio = maxBin / minBin;
         for (let i = 0; i < BAR_COUNT; i++) {
-            const start = Math.floor(minBin * Math.pow(ratio, i / BAR_COUNT));
-            const end = Math.max(start + 1, Math.floor(minBin * Math.pow(ratio, (i + 1) / BAR_COUNT)));
-            let sum = 0;
-            let count = 0;
-            for (let k = start; k < end && k < n; k++) {
-                sum += dataArray[k];
-                count++;
-            }
-            bars[i] = count > 0 ? sum / count : dataArray[Math.min(start, n - 1)];
+            const t = i / (BAR_COUNT - 1);
+            const pos = minBin * Math.pow(ratio, t);
+            const i0 = Math.min(maxBin, Math.floor(pos));
+            const i1 = Math.min(maxBin, i0 + 1);
+            const frac = pos - i0;
+            bars[i] = dataArray[i0] * (1 - frac) + dataArray[i1] * frac;
         }
         return bars;
     }
@@ -149,45 +166,59 @@ export class Visualizer {
         const b = 50;
         return `${r.toFixed(0)}, ${g.toFixed(0)}, ${b}`;
     }
-    drawLive() {
-        const { ctx2d, canvas, dataArray } = this;
-        if (!dataArray)
-            return;
+    paintBars(values, alphaScale) {
+        const { ctx2d, canvas } = this;
         const w = canvas.width;
         const h = canvas.height;
-        const bars = this.mapBinsToBars(dataArray);
         const { gap, barWidth } = this.barGeometry(BAR_COUNT);
         ctx2d.clearRect(0, 0, w, h);
         let x = 0;
         for (let i = 0; i < BAR_COUNT; i++) {
-            const barByte = bars[i];
+            const barByte = values[i];
             const value = barByte / 255;
             const barHeight = Math.max(2, value * h);
-            const alpha = 0.15 + value * 0.65;
+            const alpha = (0.15 + value * 0.65) * alphaScale;
             ctx2d.fillStyle = `rgba(${this.barColor(i, barByte)}, ${alpha.toFixed(3)})`;
             ctx2d.fillRect(x, h - barHeight, barWidth, barHeight);
             x += barWidth + gap;
         }
     }
+    drawLive() {
+        if (!this.dataArray)
+            return;
+        const bars = this.mapBinsToBars(this.dataArray);
+        this.paintBars(bars, 1);
+    }
+    /**
+     * A clearly-alive idle animation (a slow travelling wave, not a
+     * near-flat flicker) for when the channel is paused, still connecting,
+     * or has no usable signal. Right after a live stream stops, it eases
+     * down smoothly from the last real bar heights into the idle wave
+     * instead of cutting straight to it, so pausing never looks like the
+     * UI simply froze.
+     */
     drawFallback(playing) {
-        const { ctx2d, canvas } = this;
-        const w = canvas.width;
-        const h = canvas.height;
         const barCount = BAR_COUNT;
-        const { gap, barWidth } = this.barGeometry(barCount);
-        ctx2d.clearRect(0, 0, w, h);
-        this.fallbackPhase += playing ? 0.07 : 0.015;
-        let x = 0;
+        const idleValues = new Float32Array(barCount);
+        this.idlePhase += 0.045;
         for (let i = 0; i < barCount; i++) {
-            const wobble = Math.sin(this.fallbackPhase + i * 0.4) * 0.5 + 0.5;
-            const breathing = Math.sin(this.fallbackPhase * 0.6 + i * 0.15) * 0.5 + 0.5;
-            const amp = playing ? 0.22 + wobble * 0.5 * breathing : 0.06 + wobble * 0.04;
-            const barHeight = Math.max(2, amp * h);
-            const barByte = amp * 255;
-            const alpha = playing ? 0.15 + amp * 0.5 : 0.12;
-            ctx2d.fillStyle = `rgba(${this.barColor(i, barByte)}, ${alpha.toFixed(3)})`;
-            ctx2d.fillRect(x, h - barHeight, barWidth, barHeight);
-            x += barWidth + gap;
+            const wave = Math.sin(this.idlePhase + i * 0.35) * 0.5 + 0.5;
+            const swell = Math.sin(this.idlePhase * 0.4 + i * 0.12) * 0.5 + 0.5;
+            const amp = 0.16 + wave * 0.28 * (0.6 + swell * 0.4);
+            idleValues[i] = amp * 255;
         }
+        const elapsedSincePause = performance.now() - this.pausedAt;
+        if (!playing && elapsedSincePause < PAUSE_SETTLE_MS) {
+            // Ease (last live frame) -> (idle wave) over PAUSE_SETTLE_MS.
+            const blend = elapsedSincePause / PAUSE_SETTLE_MS;
+            const eased = blend * blend * (3 - 2 * blend); // smoothstep
+            const values = new Float32Array(barCount);
+            for (let i = 0; i < barCount; i++) {
+                values[i] = this.lastLiveBars[i] * (1 - eased) + idleValues[i] * eased;
+            }
+            this.paintBars(values, 1);
+            return;
+        }
+        this.paintBars(idleValues, playing ? 1 : 0.85);
     }
 }

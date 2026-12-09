@@ -39,7 +39,13 @@ body {
     line-height: 1.6;
     padding-bottom: 0;
     transition: padding-bottom 0.3s ease;
-    min-height: 100vh;
+    min-height: 100vh; /* fallback for older browsers */
+    min-height: 100dvh; /* tracks the real, currently-visible viewport as the
+        mobile browser's address bar/toolbar collapses or expands on scroll -
+        plain 100vh is defined against the viewport size as if that toolbar
+        were already hidden, which is what let the bottom player bar end up
+        positioned below the actually-visible screen area (hidden behind the
+        browser's own chrome) until the toolbar happened to collapse. */
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -372,11 +378,6 @@ body:has(#player-bar.visible) {
     border: none;
 }
 
-/* Lock background scroll while the mobile full-screen player is open */
-body.player-fullscreen-open {
-    overflow: hidden;
-}
-
 /* === 5. Message/Loading Overlay === */
 .message-overlay {
     position: fixed;
@@ -535,174 +536,5 @@ body.player-fullscreen-open {
     .message-actions button {
         padding: 8px 15px;
         min-width: 80px;
-    }
-}
-
-/* === 7. Mobile Full-Screen "Now Playing" (Spotify-style) ===
-   A separate overlay, independent of the mini player bar, so it can slide
-   up from the bottom with a real transform transition. When expanded, the
-   track-info/controls/volume elements are MOVED here by JS (and moved back
-   into the mini bar on collapse), so there's only ever one copy of each. */
-.fullscreen-player {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: var(--spacing-lg);
-    gap: var(--spacing-lg);
-    background: linear-gradient(180deg, #1a1a1a, #101010);
-    transform: translateY(100%);
-    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0.33, 1);
-    will-change: transform;
-    pointer-events: none;
-    /* Let us handle vertical drags ourselves (swipe-down-to-close) instead
-       of the browser treating them as a page scroll gesture. */
-    touch-action: none;
-    /* Soft shadow on the leading edge while it slides, like a sheet lifting off the page */
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
-}
-
-.fullscreen-player.visible {
-    transform: translateY(0);
-    pointer-events: auto;
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.fullscreen-player-slot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-lg);
-    width: 100%;
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.3s ease 0.08s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-}
-
-.fullscreen-player.visible .fullscreen-player-slot {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* Small pill at the top of the sheet, hinting it can be dragged down to close */
-.fullscreen-drag-handle {
-    position: absolute;
-    top: var(--spacing-sm, 10px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 40px;
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25);
-    opacity: 0;
-    transition: opacity 0.25s ease 0.15s;
-}
-
-.fullscreen-player.visible .fullscreen-drag-handle {
-    opacity: 1;
-}
-
-.fullscreen-collapse-btn {
-    opacity: 0;
-    transition: opacity 0.25s ease 0.15s;
-}
-
-.fullscreen-player.visible .fullscreen-collapse-btn {
-    opacity: 1;
-}
-
-/* Respect users who've asked for reduced motion: cut straight to the end state */
-@media (prefers-reduced-motion: reduce) {
-    .fullscreen-player,
-    .fullscreen-player.visible,
-    .fullscreen-player-slot,
-    .fullscreen-player.visible .fullscreen-player-slot,
-    .fullscreen-collapse-btn,
-    .fullscreen-player.visible .fullscreen-collapse-btn {
-        transition: none !important;
-    }
-}
-
-.fullscreen-collapse-btn {
-    position: absolute;
-    top: var(--spacing-md);
-    left: var(--spacing-md);
-    background: none;
-    border: none;
-    color: var(--color-text-secondary);
-    font-size: 1.4em;
-    cursor: pointer;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Elements look different once they're inside the full-screen slot */
-.fullscreen-player-slot .current-track-info {
-    flex-direction: column;
-    text-align: center;
-    width: 100%;
-    cursor: default;
-}
-
-.fullscreen-player-slot .player-logo {
-    width: 220px;
-    height: 220px;
-    max-width: 60vw;
-    max-height: 60vw;
-    margin-right: 0;
-    margin-bottom: var(--spacing-lg);
-    border-radius: 12px;
-}
-
-.fullscreen-player-slot .track-details {
-    align-items: center;
-}
-
-.fullscreen-player-slot .channel-name {
-    font-size: 1.6em;
-    white-space: normal;
-}
-
-.fullscreen-player-slot .track-title {
-    font-size: 1em;
-}
-
-.fullscreen-player-slot .controls {
-    width: 100%;
-}
-
-.fullscreen-player-slot .play-pause-btn {
-    width: 72px;
-    height: 72px;
-    font-size: 1.8em;
-    margin: 0 auto;
-}
-
-.fullscreen-player-slot .volume-control {
-    width: 80%;
-    max-width: 320px;
-    margin-top: 0;
-}
-
-.fullscreen-player-slot .volume-control i {
-    display: inline-block;
-}
-
-.fullscreen-player-slot .volume-slider {
-    width: 100%;
-    max-width: 100%;
-}
-
-/* The full-screen "now playing" panel is a mobile-only concept */
-@media (min-width: 769px) {
-    .fullscreen-player {
-        display: none !important;
     }
 }
