@@ -82,10 +82,37 @@ body:has(#player-bar.visible) {
     z-index: 100;
 }
 
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
 .logo h1 {
     font-size: 1.8em;
     font-weight: 700;
     margin: 0;
+}
+
+.github-stars-badge {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+    border-radius: 999px;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.github-stars-badge:hover,
+.github-stars-badge:focus-visible {
+    transform: translateY(-1px);
+    filter: brightness(1.15);
+}
+
+.github-stars-badge img {
+    height: 34px;
+    width: auto;
+    border-radius: 999px;
+    display: block;
 }
 
 .search-container {
@@ -495,6 +522,10 @@ body:has(#player-bar.visible) {
     
     .logo h1 {
         font-size: 1.5em;
+    }
+
+    .github-stars-badge img {
+        height: 26px;
     }
     
     /* Player bar keeps the exact same size as desktop; only the track
