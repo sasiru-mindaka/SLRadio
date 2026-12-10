@@ -154,7 +154,17 @@ export class Visualizer {
             const i0 = Math.min(maxBin, Math.floor(pos));
             const i1 = Math.min(maxBin, i0 + 1);
             const frac = pos - i0;
-            bars[i] = dataArray[i0] * (1 - frac) + dataArray[i1] * frac;
+            const raw = dataArray[i0] * (1 - frac) + dataArray[i1] * frac;
+            // Most radio streams carry genuinely less energy in the treble
+            // range (low bitrate encoders often roll it off entirely), so
+            // the raw value alone leaves the right-hand bars reading as
+            // almost flat even though there's real reaction happening.
+            // This boosts whatever IS there proportionally to how far
+            // right the bar sits - it never invents activity out of true
+            // silence (0 * anything is still 0), it just makes the real,
+            // smaller signal that's present actually visible.
+            const boost = 1 + t * 1.1;
+            bars[i] = Math.min(255, raw * boost);
         }
         return bars;
     }
